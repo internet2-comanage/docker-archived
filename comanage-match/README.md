@@ -67,6 +67,7 @@ Docker Swarm (the simple evaluation scenario above uses Docker Compose).
 
 The following link to detailed instructions for a number of deployment scenarios.
 
+* [COmanage Match using the Internet2 TAP image and PostgreSQL database](docs/internet2-postgresql.md)
 * [COmanage Match using the Shibboleth SP and PostgreSQL database](docs/shibboleth-sp-postgresql.md)
 
 ## All Documentation
