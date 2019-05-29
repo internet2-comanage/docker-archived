@@ -110,9 +110,10 @@ case $key in
     shift # past value
     ;;
     -p|--push)
-    PUSH=1
+    PUSH="1"
     shift # past argument
     shift # past value
+    ;;
     -r|--registry_version)
     COMANAGE_REGISTRY_VERSION="$2"
     shift # past argument
