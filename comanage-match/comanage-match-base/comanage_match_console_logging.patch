@@ -1,0 +1,36 @@
+--- app.php.original	2019-05-18 06:27:49.677219272 -0500
++++ app.php	2019-05-18 06:36:53.873233082 -0500
+@@ -318,27 +318,21 @@
+      */
+     'Log' => [
+         'debug' => [
+-            'className' => 'Cake\Log\Engine\FileLog',
+-            'path' => LOGS,
+-            'file' => 'debug',
+-            'url' => env('LOG_DEBUG_URL', null),
++            'className' => 'Cake\Log\Engine\ConsoleLog',
++            'stream' => '/dev/stdout',
+             'scopes' => false,
+             'levels' => ['notice', 'info', 'debug'],
+         ],
+         'error' => [
+-            'className' => 'Cake\Log\Engine\FileLog',
+-            'path' => LOGS,
+-            'file' => 'error',
+-            'url' => env('LOG_ERROR_URL', null),
++            'className' => 'Cake\Log\Engine\ConsoleLog',
++            'stream' => '/dev/stdout',
+             'scopes' => false,
+             'levels' => ['warning', 'error', 'critical', 'alert', 'emergency'],
+         ],
+         // To enable this dedicated query log, you need set your datasource's log flag to true
+         'queries' => [
+-            'className' => 'Cake\Log\Engine\FileLog',
+-            'path' => LOGS,
+-            'file' => 'queries',
+-            'url' => env('LOG_QUERIES_URL', null),
++            'className' => 'Cake\Log\Engine\ConsoleLog',
++            'stream' => '/dev/stdout',
+             'scopes' => ['queriesLog'],
+         ],
+     ],
