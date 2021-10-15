@@ -16,7 +16,7 @@
 # WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 # See the License for the specific language governing permissions and
 # limitations under the License.
-FROM php:7.3.5-apache-stretch
+FROM php:7.3.31-apache-bullseye
 
 # Official PHP image with Apache HTTPD includes
 # --with-openssl
@@ -94,8 +94,6 @@ COPY comanage_match_console_logging.patch /usr/local/src/
 # they are part of Match source.
 COPY DatabaseConnectivityTestCommand.php ${COMANAGE_MATCH_DIR}/app/src/Command/
 COPY DatabaseSetupAlreadyCommand.php ${COMANAGE_MATCH_DIR}/app/src/Command/
-
-VOLUME ${COMANAGE_MATCH_DIR}/local
 
 EXPOSE 80 443
 

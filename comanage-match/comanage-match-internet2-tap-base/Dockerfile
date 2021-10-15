@@ -16,9 +16,11 @@
 # WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 # See the License for the specific language governing permissions and
 # limitations under the License.
-FROM centos:centos7 AS php-build
+FROM centos/python-38-centos7 AS php-build
 
-ARG PHP_VERSION=7.3.5
+USER root
+
+ARG PHP_VERSION=7.3.31
 ARG PHP_SRC_URL=https://github.com/php/php-src/archive/php-${PHP_VERSION}.tar.gz
 
 RUN yum -y install epel-release \
@@ -40,7 +42,7 @@ RUN yum -y update \
             libxslt-devel \
             make \
             openssl-devel \
-            postgresql-devel \
+            rh-postgresql13-devel \
             re2c \
             wget \
         && yum clean all

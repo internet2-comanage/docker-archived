@@ -138,6 +138,8 @@ function comanage_utils::exec_apache_http_server() {
 
     comanage_utils::prepare_database_config
 
+    comanage_utils::prepare_email_config
+
     comanage_utils::prepare_https_cert_key
 
     comanage_utils::prepare_server_name
@@ -232,6 +234,105 @@ function comanage_utils::prepare_database_config() {
 EOF
         echo "Wrote new database configuration file ${database_config}" > "$OUTPUT"
     fi
+}
+
+##########################################
+# Prepare email configuration
+# Globals:
+#   COMANAGE_MATCH_EMAIL_ACCOUNT
+#   COMANAGE_MATCH_EMAIL_ACCOUNT_PASSWORD
+#   COMANAGE_MATCH_EMAIL_FROM
+#   COMANAGE_MATCH_EMAIL_HOST
+#   COMANAGE_MATCH_EMAIL_PORT
+#   COMANAGE_MATCH_EMAIL_TRANSPORT
+#   COMANAGE_MATCH_DIR
+# Arguments:
+#   None
+# Returns:
+#   None
+##########################################
+function comanage_utils::prepare_email_config() {
+
+    # If the COmanage Match email configuration file does not exist
+    # then try to create it from injected information with reasonable defaults
+    # that aid simple evaluation deployments.
+    local email_config
+    email_config="$COMANAGE_MATCH_DIR/local/Config/email.php"
+
+    # File already exists so return.
+    if [[ -e "$email_config" ]]; then
+        return
+    fi
+
+    # File does not exist so create it.
+    local php_string
+
+    read -r -d '' php_string <<'EOF'
+<?php
+
+  return [
+      'EmailTransport' => [
+         'default' => [
+
+EOF
+    php_string+=$'\n\t\t'
+
+    if [[ -n "${COMANAGE_MATCH_EMAIL_CLASS_NAME}" ]]; then
+        php_string+=$'\n\t\t'
+        php_string+="'className' => '${COMANAGE_MATCH_EMAIL_CLASS_NAME}',"
+    fi
+
+    if [[ -n "${COMANAGE_MATCH_EMAIL_HOST}" ]]; then
+        php_string+=$'\n\t\t'
+        php_string+="'host' => '${COMANAGE_MATCH_EMAIL_HOST}',"
+    fi
+
+    # The value of port is an integer.
+    if [[ -n "${COMANAGE_MATCH_EMAIL_PORT}" ]]; then
+        php_string+=$'\n\t\t'
+        php_string+="'port' => ${COMANAGE_MATCH_EMAIL_PORT},"
+    fi
+
+    if [[ -n "${COMANAGE_MATCH_EMAIL_ACCOUNT}" ]]; then
+        php_string+=$'\n\t\t'
+        php_string+="'username' => '${COMANAGE_MATCH_EMAIL_ACCOUNT}',"
+    fi
+
+    if [[ -n "${COMANAGE_MATCH_EMAIL_ACCOUNT_PASSWORD}" ]]; then
+        php_string+=$'\n\t\t'
+        php_string+="'password' => '${COMANAGE_MATCH_EMAIL_ACCOUNT_PASSWORD}',"
+    fi
+
+    php_string+=$'\n\t\t'
+    php_string+="'tls' => true,"
+
+    php_string+=$'\n\t'
+    php_string+="],"
+
+    php_string+=$'\n'
+    php_string+="],"
+
+    php_string+=$'\n'
+    php_string+="'Email' => ["
+
+    php_string+=$'\n\t'
+    php_string+="'default' => ["
+
+    php_string+=$'\n\t\t'
+    php_string+="'transport' => 'default',"
+
+    if [[ -n "${COMANAGE_MATCH_EMAIL_FROM_EMAIL}" ]]; then
+        php_string+=$'\n\t\t'
+        php_string+="'from' => '${COMANAGE_MATCH_EMAIL_FROM_EMAIL}',"
+    else
+        php_string+=$'\n\t\t'
+        php_string+="'from' => 'postmaster@organization.edu',"
+
+    fi
+
+    php_string+=$'\n\t\t],\n\t],\n];'
+
+    printf "%s" "$php_string" > $email_config
 }
 
 ##########################################
