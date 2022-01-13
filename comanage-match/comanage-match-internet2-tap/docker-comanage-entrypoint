@@ -30,6 +30,8 @@ comanage_utils::configure_tier_logging
 
 comanage_utils::prepare_database_config
 
+comanage_utils::prepare_email_config
+
 comanage_utils::prepare_https_cert_key
 
 comanage_utils::prepare_server_name
@@ -41,6 +43,8 @@ comanage_utils::match_setup
 comanage_utils::match_clear_cache
 
 comanage_utils::tmp_ownership
+
+comanage_utils::logs_ownership
 
 # Start Apache HTTP Server
 exec /usr/sbin/httpd -DFOREGROUND

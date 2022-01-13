@@ -20,7 +20,12 @@ FROM centos/python-38-centos7 AS php-build
 
 USER root
 
-ARG PHP_VERSION=7.3.31
+RUN yum -y remove \
+    postgresql-libs \
+    postgresql-devel \
+    postgresql
+
+ARG PHP_VERSION=7.4.27
 ARG PHP_SRC_URL=https://github.com/php/php-src/archive/php-${PHP_VERSION}.tar.gz
 
 RUN yum -y install epel-release \
@@ -41,8 +46,11 @@ RUN yum -y update \
             libxml2-devel \
             libxslt-devel \
             make \
+            oniguruma \
+            oniguruma-devel \
             openssl-devel \
-            rh-postgresql13-devel \
+            rh-postgresql13 \
+            rh-postgresql13-postgresql-devel \
             re2c \
             wget \
         && yum clean all
@@ -72,8 +80,8 @@ RUN cd php-src \
             --with-libedit \
             --with-openssl \
             --with-password-argon2 \
-            --with-pdo-pgsql \
-            --with-pgsql \
+            --with-pdo-pgsql=/opt/rh/rh-postgresql13/root \
+            --with-pgsql=/opt/rh/rh-postgresql13/root \
             --with-sodium \
             --with-zlib \
         && export CFLAGS="$PHP_CFLAGS" \

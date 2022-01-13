@@ -58,13 +58,12 @@ function comanage_utils::configure_tier_logging() {
     comanage_utils::manage_tier_environment
 
     # Create pipes to use for COmanage Match instead of standard log files.
-    rm -rf "$COMANAGE_MATCH_DIR/app/logs" > "$OUTPUT" 2>&1
-    mkfifo -m 666 "$COMANAGE_MATCH_DIR/app/logs/error.log" > "$OUTPUT" 2>&1
-    mkfifo -m 666 "$COMANAGE_MATCH_DIR/app/logs/debug.log" > "$OUTPUT" 2>&1
+    mkfifo -m 666 "$COMANAGE_MATCH_DIR/local/logs/error.log" > "$OUTPUT" 2>&1
+    mkfifo -m 666 "$COMANAGE_MATCH_DIR/local/logs/debug.log" > "$OUTPUT" 2>&1
 
     # Format any output from COmanange Registry into standard TIER form.
-    (cat <> "$COMANAGE_MATCH_DIR/app/logs/error.log" | awk -v ENV="$ENV" -v UT="$USERTOKEN" '{printf "comanage_match;error.log;%s;%s;%s\n", ENV, UT, $0; fflush()}' 1>/tmp/logpipe)&
-    (cat <> "$COMANAGE_MATCH_DIR/app/logs/debug.log" | awk -v ENV="$ENV" -v UT="$USERTOKEN" '{printf "comanage_match;debug.log;%s;%s;%s\n", ENV, UT, $0; fflush()}' 1>/tmp/logpipe)&
+    (cat <> "$COMANAGE_MATCH_DIR/local/logs/error.log" | awk -v ENV="$ENV" -v UT="$USERTOKEN" '{printf "comanage_match;error.log;%s;%s;%s\n", ENV, UT, $0; fflush()}' 1>/tmp/logpipe)&
+    (cat <> "$COMANAGE_MATCH_DIR/local/logs/debug.log" | awk -v ENV="$ENV" -v UT="$USERTOKEN" '{printf "comanage_match;debug.log;%s;%s;%s\n", ENV, UT, $0; fflush()}' 1>/tmp/logpipe)&
 }
 
 ##########################################
@@ -399,6 +398,8 @@ function comanage_utils::prepare_local_directory() {
     local directories
 
     declare -a directories=("Config"
+                            "logs"
+                            "tmp"
                             )
 
     local dir
@@ -536,11 +537,41 @@ function comanage_utils::tmp_ownership() {
         ownership='apache:apache'
     fi
 
-    tmp_dir="${COMANAGE_MATCH_DIR}/app/tmp"
+    tmp_dir="${COMANAGE_MATCH_DIR}/local/tmp"
 
     chown -R "${ownership}" "${tmp_dir}"
 
     echo "Recursively set ownership of ${tmp_dir} to ${ownership}" > "$OUTPUT"
+
+}
+
+##########################################
+# Set logs directory file ownership
+# Globals:
+#   COMANAGE_MATCH_DIR
+# Arguments:
+#   None
+# Returns:
+#   None
+##########################################
+function comanage_utils::logs_ownership() {
+
+    # Ensure that the web server user owns the tmp directory
+    # and all children.
+    local logs_dir
+    local ownership
+
+    if [[ -e '/etc/debian_version' ]]; then
+        ownership='www-data:www-data'
+    elif [[ -e '/etc/centos-release' ]]; then
+        ownership='apache:apache'
+    fi
+
+    logs_dir="${COMANAGE_MATCH_DIR}/local/logs"
+
+    chown -R "${ownership}" "${logs_dir}"
+
+    echo "Recursively set ownership of ${logs_dir} to ${ownership}" > "$OUTPUT"
 
 }
 

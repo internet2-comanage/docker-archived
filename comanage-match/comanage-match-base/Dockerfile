@@ -16,7 +16,7 @@
 # WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 # See the License for the specific language governing permissions and
 # limitations under the License.
-FROM php:7.3.31-apache-bullseye
+FROM php:7.4.27-apache-bullseye
 
 # Official PHP image with Apache HTTPD includes
 # --with-openssl
@@ -56,12 +56,6 @@ RUN mkdir -p ${COMANAGE_MATCH_DIR} \
       && wget -O comanage.tar.gz ${COMANAGE_MATCH_SRC_URL} \
       && tar -zxf comanage.tar.gz -C ${COMANAGE_MATCH_DIR} --strip-components=1 \
       && rm -f comanage.tar.gz \
-      && rm -f ${COMANAGE_MATCH_DIR}/app/tmp \
-      && rm -f ${COMANAGE_MATCH_DIR}/app/logs \
-      && mkdir ${COMANAGE_MATCH_DIR}/app/tmp \
-      && mkdir ${COMANAGE_MATCH_DIR}/app/logs \
-      && chown -R www-data:www-data ${COMANAGE_MATCH_DIR}/app/tmp \
-      && chown -R www-data:www-data ${COMANAGE_MATCH_DIR}/app/logs \
       && cd /var/www/html \
       && ln -s ${COMANAGE_MATCH_DIR}/app/webroot match
 

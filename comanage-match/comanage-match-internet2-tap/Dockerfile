@@ -44,6 +44,11 @@ ARG COMANAGE_MATCH_DIR
 ENV COMANAGE_MATCH_DIR ${COMANAGE_MATCH_DIR:-/srv/comanage-match}
 LABEL comanage_match_dir=${COMANAGE_MATCH_DIR}
 
+RUN yum -y remove \
+    postgresql-libs \
+    postgresql-devel \
+    postgresql
+
 RUN yum -y install epel-release
 
 COPY shibboleth.repo /etc/yum.repos.d/
@@ -59,7 +64,8 @@ RUN yum -y update && yum -y install \
         libxml2 \
         libxslt \
         mod_ssl \
-        postgresql \
+        oniguruma \
+        rh-postgresql13-postgresql \
         python-pip \
         shibboleth \
         sudo \
