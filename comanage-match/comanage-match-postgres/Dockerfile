@@ -16,7 +16,7 @@
 # WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 # See the License for the specific language governing permissions and
 # limitations under the License.
-FROM postgres:13.7
+FROM postgres:14.4
 
 #RUN apt-get update && apt-get install -y \
     #         postgresql-contrib-9.6 \
